@@ -1,0 +1,89 @@
+CREATE PROCEDURE SaveBrand
+	@Name VARCHAR (100),
+	@Image  VARCHAR (100)
+AS
+BEGIN	
+
+   INSERT Brands
+
+	(Name,Image,Status,CreatedOn)
+
+   VALUES(@Name,@Image,1,CURRENT_TIMESTAMP)
+
+END
+---------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE DeleteBrand
+	@Id INT
+AS
+BEGIN	
+	delete  from  dbo.Brands where Id = @Id;   
+END
+------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE UpdateBrand
+	@Id INT,	
+	@Name VARCHAR (100),	
+	@Image  VARCHAR (100),
+	@Status INT
+AS
+BEGIN	   
+update dbo.Brands set Name=@Name,Image=@Image,Status=@Status where Id=@Id;
+END
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE GetBrandById
+	@id int
+AS
+BEGIN	   
+
+select br.* from Brands as br
+where br.Id = @id
+END
+
+-----------------------------------------------------------------------------------------------
+CREATE PROCEDURE GetBrand
+	@page int=1,
+	@limit int=10,
+	@searchTerm nvarchar(40)= null,
+	@sortColumn nvarchar(30)='Id',
+	@sortDirection nvarchar(30)='dese',
+	@status INT = null
+AS
+BEGIN	   
+
+select br.* from Brands as br
+where(@searchTerm is null or br.Name like '%'+@searchTerm+'%'  )
+and br.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			br.Status
+    end
+order by
+case when @sortColumn= 'Id' and @sortDirection='asc' then br.Id end,
+case when @sortColumn= 'Id' and @sortDirection='dese' then br.Id end desc,
+case when @sortColumn= 'Name' and @sortDirection='asc' then br.Name end,
+case when @sortColumn= 'Name' and @sortDirection='dese' then br.Name end desc
+
+
+OFFSET (@page -1) * @limit ROWS
+FETCH NEXT @limit ROWS ONLY;
+
+select  count(br.Id) as TotalRecords,CAST(CEILING((count(br.Id)*1.0)/@limit)as int)as TotalPages  
+from Brands as br
+where(@searchTerm is null or br.Name like '%'+@searchTerm+'%'  )
+and br.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			br.Status
+    end
+END
+
+

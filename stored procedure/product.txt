@@ -1,0 +1,100 @@
+CREATE PROCEDURE ProductSave
+	@Name VARCHAR (100),
+	@Description VARCHAR (100),
+	@CategoryId INT,
+	@BrandId INT,
+	@Thumbnail  VARCHAR (100)	
+AS
+BEGIN	
+	INSERT Products	(Name,Description,CategoryId,BrandId,Thumbnail,Status,CreatedOn)
+
+
+   VALUES(@Name,@Description,@CategoryId,@BrandId,@Thumbnail,1,CURRENT_TIMESTAMP)
+
+END
+---------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE ProductDelete
+	@Id INT
+AS
+BEGIN	
+	delete  from  dbo.Products where Id = @Id;   
+END
+------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE ProductUpdate
+	@Id INT,
+	@Name VARCHAR (100),
+	@Description VARCHAR (100),
+	@CategoryId INT,
+	@BrandId INT,
+	@Thumbnail  VARCHAR (100),
+	@Status INT
+AS
+BEGIN	   
+update dbo.Products set Name=@Name,Description=@Description,CategoryId=@CategoryId,BrandId=@BrandId,Thumbnail=@Thumbnail
+	,Status=@Status where Id=@Id;
+END
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE ProductGetById
+	@id int
+AS
+BEGIN	   
+SELECT pro.*, cat.Name as CategoryName,bran.Name as BrandName from Products as pro
+	left join Categories as cat on pro.CategoryId = cat.Id
+	left join Brands as bran on pro.BrandId = bran.Id
+	
+	where pro.Id = @id;
+END
+
+-----------------------------------------------------------------------------------------------
+CREATE PROCEDURE ProductGetALL
+	@page int=1,
+	@limit int=10,
+	@searchTerm nvarchar(40)= null,
+	@sortColumn nvarchar(30)='Id',
+	@sortDirection nvarchar(30)='dese',
+	@status INT = null
+AS
+BEGIN	   
+ SELECT pro.*, cat.Name as CategoryName,bran.Name as BrandName from Products as pro
+	left join Categories as cat on pro.CategoryId = cat.Id
+	left join Brands as bran on pro.BrandId = bran.Id
+where(@searchTerm is null or pro.Name like '%'+@searchTerm+'%' or pro.Description like '%'+@searchTerm+'%' )
+and pro.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			pro.Status
+    end
+order by
+case when @sortColumn= 'Id' and @sortDirection='asc' then pro.Id end,
+case when @sortColumn= 'Id' and @sortDirection='dese' then pro.Id end desc,
+case when @sortColumn= 'Name' and @sortDirection='asc' then pro.Name end,
+case when @sortColumn= 'Name' and @sortDirection='dese' then pro.Name end desc,
+case when @sortColumn= 'Description' and @sortDirection='asc' then pro.Description end,
+case when @sortColumn= 'Description' and @sortDirection='dese' then pro.Description end desc
+OFFSET (@page -1) * @limit ROWS
+FETCH NEXT @limit ROWS ONLY;
+
+select count(pro.Id) as TotalRecords,CAST(CEILING((count(pro.Id)*1.0)/@limit)as int)as TotalPages 
+from Products as pro  
+left join Categories as cat on pro.CategoryId = cat.Id
+left join Brands as bran on pro.BrandId = bran.Id
+where(@searchTerm is null or pro.Name like '%'+@searchTerm+'%' or pro.Description like '%'+@searchTerm+'%' )
+and pro.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			pro.Status
+    end
+
+END
+
+

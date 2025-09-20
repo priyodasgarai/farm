@@ -1,0 +1,116 @@
+CREATE PROCEDURE AttributeSave
+	@ProductId INT,
+	@SKU VARCHAR (100),
+	@Unit VARCHAR (100),	
+	@Size INT,
+	@StockQuantity INT,
+	@Price Decimal
+AS
+BEGIN	
+	INSERT Attributes	(ProductId,SKU,Unit,Size,StockQuantity,Price,IsDefault,Status,CreatedOn)
+
+
+   VALUES(@ProductId,@SKU,@Unit,@Size,@StockQuantity,@Price,0,1,CURRENT_TIMESTAMP)
+
+END
+---------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE AttributeDelete
+	@Id INT
+AS
+BEGIN	
+	delete  from  dbo.Attributes where Id = @Id;   
+END
+------------------------------------------------------------------------------------------
+CREATE PROCEDURE AttributeUpdateAll
+	@Id INT,	
+	@SKU VARCHAR (100),
+	@Unit VARCHAR (100),	
+	@Size INT,
+	@StockQuantity INT,
+	@Price Decimal,
+	@Status INT	
+AS
+BEGIN	   
+update dbo.Attributes set SKU=@SKU,Unit=@Unit,Size=@Size,StockQuantity=StockQuantity,Price=@Price
+	,Status=@Status where Id=@Id ;
+END
+----------------------------------------------------
+
+CREATE PROCEDURE IsDefaultAttributeUpdate
+	@Id INT,
+	@ProductId INT,
+	@SKU VARCHAR (100),
+	@Unit VARCHAR (100),
+	@Size INT,	
+	@StockQuantity INT,
+	@Price Decimal,
+	@Status INT	
+AS
+BEGIN	   
+update dbo.Attributes set SKU=@SKU,Unit=@Unit,Size=@Size,StockQuantity=StockQuantity,Price=@Price
+	,Status=@Status where Id=@Id and ProductId=@ProductId;
+END
+
+========================================================================================
+
+CREATE PROCEDURE AttributeUpdateAsDefault
+	@Id INT,
+	@ProductId INT
+AS
+BEGIN	   
+update dbo.Attributes set IsDefault = 0  where  ProductId=@ProductId;
+update dbo.Attributes set IsDefault = 1  where  Id=@Id;
+END
+
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE AttributeGetById
+	@id int
+AS
+BEGIN	   
+SELECT * from Attributes where Id = @id;
+END
+
+-----------------------------------------------------------------------------------------------
+
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE AttributeGetByProductId
+	@ProductId int
+AS
+BEGIN	   
+SELECT * from Attributes where ProductId = @ProductId;
+END
+
+-----------------------------------------------------------------------------------------------
+
+
+
+CREATE PROCEDURE AttributeGetALL	
+	@status INT = null,
+	@ProductId INT = null
+AS
+BEGIN	   
+  SELECT * from Attributes
+where Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			Status
+    end
+	and ProductId =
+	case 
+        when  @ProductId > 0 
+            then @ProductId		
+        ELSE 
+			ProductId
+    end
+	
+	
+	
+
+END
+
+

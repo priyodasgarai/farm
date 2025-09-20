@@ -1,0 +1,62 @@
+CREATE PROCEDURE SliderSave
+	@Name VARCHAR (100),
+	@Image  VARCHAR (100)
+AS
+BEGIN	
+
+   INSERT Slider
+
+	(Name,Image,Status,CreatedOn)
+
+   VALUES(@Name,@Image,1,CURRENT_TIMESTAMP)
+
+END
+---------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE SliderDelete
+	@Id INT
+AS
+BEGIN	
+	delete  from  dbo.Slider where Id = @Id;   
+END
+------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE SliderUpdate
+	@Id INT,	
+	@Name VARCHAR (100),	
+	@Image  VARCHAR (100),
+	@Status INT
+AS
+BEGIN	   
+update dbo.Slider set Name=@Name,Image=@Image,Status=@Status where Id=@Id;
+END
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE SliderGetById
+	@id int
+AS
+BEGIN	   
+
+select br.* from Slider as br
+where br.Id = @id
+END
+
+---------------
+CREATE PROCEDURE SliderGetAll
+	@status INT = null
+AS
+BEGIN	   
+
+select sl.* from Slider as sl
+where 
+sl.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			sl.Status
+    end
+
+
+END--------------------------------------------------------------------------------

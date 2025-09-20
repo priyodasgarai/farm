@@ -1,0 +1,115 @@
+CREATE PROCEDURE SaveCategory
+	@Name VARCHAR (100),
+	@Description VARCHAR (100),
+	@ParentId INT,	
+	@Image  VARCHAR (100)
+AS
+BEGIN	
+
+   INSERT Categories
+
+	(Name,Description,ParentId,Image,Status,CreatedOn)
+
+   VALUES(@Name,@Description,@ParentId,@Image,1,CURRENT_TIMESTAMP)
+
+END
+---------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE DeleteCategory
+	@Id INT
+AS
+BEGIN	
+	delete  from  dbo.Categories where Id = @Id;   
+END
+------------------------------------------------------------------------------------------
+
+CREATE PROCEDURE UpdateCategory
+	@Id INT,	
+	@Name VARCHAR (100),
+	@Description VARCHAR (100),
+	@ParentId INT,	
+	@Image  VARCHAR (100),
+	@Status INT
+AS
+BEGIN	   
+update dbo.Categories set Name=@Name,Description=@Description,ParentId=@ParentId,Image=@Image,Status=@Status where Id=@Id;
+END
+-----------------------------------------------------------------------------------------------------
+CREATE PROCEDURE GetCategoryById
+	@id int
+AS
+BEGIN	   
+
+select cat.*, pc.Id as parantName from Categories as cat
+
+left join Categories as pc on cat.ParentId = pc.Id  
+where cat.Id = @id
+END
+
+------------------------------------------------
+
+CREATE PROCEDURE GetParentCategory
+	
+AS
+BEGIN	   
+SELECT * from Categories 
+	where ParentId = 0;
+END
+
+
+--------------------------------------------------------------------------------------------
+CREATE PROCEDURE GetCategories
+	@page int=1,
+	@limit int=10,
+	@searchTerm nvarchar(40)= null,
+	@sortColumn nvarchar(30)='Id',
+	@sortDirection nvarchar(30)='dese',
+	@status INT = null
+AS
+BEGIN	   
+
+select cat.*, pc.Id as parantName from Categories as cat
+
+left join Categories as pc on cat.ParentId = pc.Id  
+
+
+where(@searchTerm is null or cat.Name like '%'+@searchTerm+'%' or cat.Description like '%'+@searchTerm+'%' )
+and cat.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			cat.Status
+    end
+order by
+case when @sortColumn= 'Id' and @sortDirection='asc' then cat.Id end,
+case when @sortColumn= 'Id' and @sortDirection='dese' then cat.Id end desc,
+case when @sortColumn= 'Name' and @sortDirection='asc' then cat.Name end,
+case when @sortColumn= 'Name' and @sortDirection='dese' then cat.Name end desc,
+case when @sortColumn= 'Description' and @sortDirection='asc' then cat.Description end,
+case when @sortColumn= 'Description' and @sortDirection='dese' then cat.Description end desc
+
+OFFSET (@page -1) * @limit ROWS
+FETCH NEXT @limit ROWS ONLY;
+
+select  count(cat.Id) as TotalRecords,CAST(CEILING((count(cat.Id)*1.0)/@limit)as int)as TotalPages  
+from Categories as cat
+where(@searchTerm is null or cat.Name like '%'+@searchTerm+'%' or cat.Description like '%'+@searchTerm+'%' )
+and cat.Status = 
+    case 
+        when  @status = 0 
+            then @status
+		when  @status = 1
+            then @status
+        ELSE 
+			cat.Status
+    end
+END
+
+
+--------------------------------------------------------------------------------------------------
+select cat.*, pc.Id as parantName from Categories as cat
+
+left join Categories as pc on cat.ParentId = pc.Id  
